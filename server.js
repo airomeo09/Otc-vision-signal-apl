@@ -6,7 +6,7 @@ const path = require('path');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const groq = new Groq({ GROQ-API-KEY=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 );
 
 app.use(express.static(path.join(__dirname, 'public')));
 

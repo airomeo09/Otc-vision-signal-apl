@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTC Chart Vision Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+    }
+    h1 {
+      font-size: 22px;
+      margin-top: 0;
+    }
+    input[type="file"] {
+      display: block;
+      margin: 16px 0;
+      color: #cbd5e1;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .preview {
+      margin-top: 16px;
+      max-width: 100%;
+      border-radius: 8px;
+      display: none;
+    }
+    .result {
+      margin-top: 20px;
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 8px;
+      white-space: pre-line;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>OTC চার্ট স্ক্রিনশট বিশ্লেষণ</h1>
+    <p>আপনার ট্রেডিং চার্টের স্ক্রিনশট সিলেক্ট করে বিশ্লেষণ করুন।</p>
+
+    <form id="analyzeForm">
+      <input type="file" id="chartInput" name="chart" accept="image/*" required />
+      <img id="previewImg" class="preview" alt="Chart preview" />
+      <br />
+      <button type="submit" id="submitBtn">বিশ্লেষণ করুন</button>
+    </form>
+
+    <div id="resultBox" class="result" style="display:none;"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('analyzeForm');
+    const input = document.getElementById('chartInput');
+    const previewImg = document.getElementById('previewImg');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBox = document.getElementById('resultBox');
+
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      if (file) {
+        previewImg.src = URL.createObjectURL(file);
+        previewImg.style.display = 'block';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = input.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('chart', file);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'বিশ্লেষণ চলছে...';
+      resultBox.style.display = 'block';
+      resultBox.textContent = 'চার্ট বিশ্লেষণ করা হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          resultBox.textContent = 'ত্রুটি: ' + (data.error || 'অজানা সমস্যা');
+        } else {
+          resultBox.textContent = data.analysis;
+        }
+      } catch (err) {
+        resultBox.textContent = 'নেটওয়ার্ক বা সার্ভার ত্রুটি: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'বিশ্লেষণ করুন';
+      }
+    });
+  </script>
+</body>
+</html>
